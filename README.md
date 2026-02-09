@@ -1,10 +1,19 @@
 # 🤖 AI-Powered Jira Task Automation Pipeline
 
-Automatically create Jira tasks from uploaded files using AI parsing with Perplexity and n8n workflow automation.
+> An intelligent automation bridge that transforms technical documentation into structured Jira tasks using AI-powered parsing and n8n workflow automation.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Docker](https://img.shields.io/badge/docker-ready-brightgreen.svg)
 ![n8n](https://img.shields.io/badge/n8n-workflow-orange.svg)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+
+## 📸 Screenshots
+
+| Dashboard | Live Pipeline |
+| :---: | :---: |
+| ![Start](docs/screenshots/start.png) | ![Processing](docs/screenshots/processing.png) |
+| **Success State** | **n8n Workflow** |
+| ![Success](docs/screenshots/success.png) | ![Workflow](docs/screenshots/workflow.png) |
 
 ## ✨ Features
 
@@ -73,7 +82,6 @@ Open your browser and navigate to: http://localhost:5678
    - **Jira Software Cloud API**: Enter your Jira email and API token.
    - **OpenRouter API**: Enter your OpenRouter API key.
 4. Go to **Workflows**, open "My workflow", and verify that the nodes (AI Agent, Perplexity, Jira) are linked to these new credentials.
-![alt text](image.png)
 
 ### 6. Test the Workflow
 
@@ -120,4 +128,12 @@ curl -X POST http://localhost:5678/webhook/doc \
 3. JSON validation → Code node sanitizes and validates output
 
 4. Jira creation → Tasks automatically created in your project
+
+## 🧠 Why This Project?
+
+This project demonstrates the integration of modern AI (LLMs) with enterprise automation tools (n8n, Jira). It showcases:
+- **Full-stack Development**: React/Vite frontend with tailwind styling.
+- **API Orchestration**: Complex multi-step workflows with error handling.
+- **AI Integration**: Prompt engineering for structured data extraction from unstructured documents.
+- **Real-time UX**: Implementation of HTTP Streaming/ReadableStreams for live feedback.
 
