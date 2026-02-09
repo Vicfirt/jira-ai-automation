@@ -20,9 +20,9 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "doc",
-        "responseMode": "responseNode",
+        "responseMode": "streaming",
         "options": {
-          "binaryPropertyName": "file0"
+          "binaryPropertyName": "file"
         }
       },
       "type": "n8n-nodes-base.webhook",
