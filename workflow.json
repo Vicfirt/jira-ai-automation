@@ -1,0 +1,266 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "file0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        32,
+        240
+      ],
+      "id": "b0b25afe-2446-47eb-b72a-1462c3a8462b",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "doc",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryPropertyName": "file0"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        240
+      ],
+      "id": "3c8d8151-5b73-4977-aec0-3fef7762aa5f",
+      "name": "Webhook",
+      "webhookId": "3dbb044f-8a77-47dc-8619-3bf525fad886"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following technical documentation and extract actionable tasks that should be created as Jira tickets.\n\nFor each ticket, provide:\n- Summary (brief title, max 100 chars)\n- Description (detailed explanation)\n- Issue Type (Story, Task, Bug, or Epic)\n- Priority (High, Medium, Low)\n- Labels (relevant tags)\n- Component (e.g., Backend, Frontend, Database, Crypto Exchange, Security)\n\nDocumentation:\n{{ $json.data }}\n\nReturn the result as a JSON array with this structure:\n[\n  {\n    \"summary\": \"Implement WebSocket connection for real-time messaging\",\n    \"description\": \"Set up WebSocket infrastructure...\",\n    \"issueType\": \"Task\",\n    \"priority\": \"High\",\n    \"labels\": [\"backend\", \"messaging\", \"websocket\"],\n    \"component\": \"Backend Services\"\n  }\n]",
+        "options": {
+          "systemMessage": "You are a Senior System Analyst.",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        272,
+        240
+      ],
+      "id": "7185f46f-db22-4e55-8826-ff0dfb32346d",
+      "name": "AI Agent",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxTokens": 10000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        240,
+        448
+      ],
+      "id": "19eff540-ba93-492f-a47e-01e5472fc877",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "OioCwNB52io8AYED",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "=Analyze the following technical documentation and extract actionable tasks that should be created as Jira tickets.\n\nFor each ticket, provide:\n- Summary (brief title, max 100 chars)\n- Description (detailed explanation)\n- Issue Type (Story, Task, Bug, or Epic)\n- Priority (High, Medium, Low)\n- Labels (relevant tags)\n- Component (e.g., Backend, Frontend, Database, Crypto Exchange, Security)\n\nDocumentation:\n{{ $json.data }}\n\nReturn the result as a JSON array with this structure:\n[\n  {\n    \"summary\": \"Implement WebSocket connection for real-time messaging\",\n    \"description\": \"Set up WebSocket infrastructure...\",\n    \"issueType\": \"Task\",\n    \"priority\": \"High\",\n    \"labels\": [\"backend\", \"messaging\", \"websocket\"],\n    \"component\": \"Backend Services\"\n  }\n]\n",
+              "role": "assistant"
+            },
+            {
+              "content": "You are a Senior Business Analyst.",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        368,
+        448
+      ],
+      "id": "9a2c625c-4192-4a53-ac20-ce5b4280e78a",
+      "name": "Message a model in Perplexity",
+      "credentials": {
+        "perplexityApi": {
+          "id": "hJDaYGFzJXDMfNmP",
+          "name": "Perplexity account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10001",
+          "mode": "list",
+          "cachedResultName": "Wannascale"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10007",
+          "mode": "list",
+          "cachedResultName": "Task"
+        },
+        "summary": "={{ $json.summary }}",
+        "additionalFields": {
+          "description": "={{ $json.description }}",
+          "labels": "={{ $json.labels }}"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        800,
+        240
+      ],
+      "id": "02717cce-337f-4cb6-949e-845db703a307",
+      "name": "Create an issue",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "FamdcQksJMTlZRTN",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $json.response || $json.message || $json.output;\n\n// Log the raw response\nconsole.log('Raw response:', response);\n\n// If it's already an object, just return it\nif (typeof response === 'object' && Array.isArray(response)) {\n  return response.map(ticket => ({ json: ticket }));\n}\n\n// If string, try to extract JSON\nif (typeof response === 'string') {\n  // Find JSON array or object\n  const jsonMatch = response.match(/[\\[{][\\s\\S]*[\\]}]/);\n  \n  // Check if match was found\n  if (jsonMatch && jsonMatch[0]) {\n    console.log('Extracted JSON:', jsonMatch[0].substring(0, 200));\n    const parsed = JSON.parse(jsonMatch[0]);\n    return Array.isArray(parsed) ? parsed.map(t => ({ json: t })) : [{ json: parsed }];\n  }\n}\n\n// If we get here, no valid JSON was found\nthrow new Error('Could not find valid JSON in response. Response: ' + JSON.stringify(response).substring(0, 500));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        240
+      ],
+      "id": "0c37a900-26bd-4397-ab04-25f87ab4705c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        240
+      ],
+      "id": "respond-to-webhook",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model in Perplexity": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create an issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an issue": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3d6c6586-4fc2-442b-8e49-309e9ae93bf7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3b5fcb6f5d81b2c40391c737d17e0cfbf38f85227426f8cb5290617e6b5ae435"
+  },
+  "id": "MfH35lNahR-aHgHrF2IIS",
+  "tags": []
+}
